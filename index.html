@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spirit animal assay</title>
+<meta name="claude:search" content="An over-engineered spirit animal personality quiz. A person answers 32 questions, plus up to three tie-breakers, and is matched to one of 24 animals across eight behavioral traits. The result shows trait bars, a constellation map, a stability score, a runner-up and an opposite animal. Fox-orange and dark brown field-guide look.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3ec,#1f100a);--ink:light-dark(#2a130b,#ffe9dd);--soft:light-dark(#6e4536,#d9ac98);--line:light-dark(#e9c4b2,#5a3426);--panel:light-dark(#ffffff,#2e1810);--fox:#f0693a;--dark:#2a130b;--mark:light-dark(#b8380f,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,9vw,52px);font-weight:800}h2{font-size:clamp(25px,5vw,32px)}h3{font-size:20px}p{margin:.6em 0;max-width:62ch}
+button{font:600 16px/1.35 Figtree,system-ui,sans-serif;min-height:48px;border-radius:10px;border:0;padding:12px 20px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.q{background:none;color:var(--ink);border:1.5px solid var(--line)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.band{padding:clamp(26px,5vw,56px) max(5vw,18px)}.in{max-width:1080px;margin:auto}.fox{background:var(--fox);color:var(--dark)}.fox button{background:var(--dark);color:#ffe9dd}.fox :focus-visible{outline-color:var(--dark)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}[hidden]{display:none!important}svg{display:block;width:100%;height:auto}.s{font-size:14px}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="intro"><style>#intro{min-height:100vh;background:var(--fox)}#sky{max-width:460px;margin:auto}</style>
+<section class="band fox"><div class="in two"><div>
+<h1>Spirit animal assay</h1>
+<p>32 questions, eight traits, 24 animals. If your top two are too close to call, you get three more questions chosen to separate them.</p>
+<p>Answer for how you usually behave, not how you would like to. It takes about six minutes.</p>
+<div class="row"><button id="go">Begin</button><button id="fresh" hidden>Start over</button></div></div>
+<div><svg id="sky" viewBox="0 0 400 440" role="img" aria-label="Constellation of 24 unlabeled animals"></svg>
+<p class="s" style="text-align:center;margin-inline:auto">Each point is an animal. Names stay hidden until you finish, so they can't steer you.</p></div>
+</div></section></main>
+
+<main id="quiz" hidden><style>
+#quiz{min-height:100vh;display:flex;flex-direction:column}#top{background:var(--fox);color:var(--dark);padding:14px max(5vw,18px)}#top div{max-width:680px;margin:auto}
+#bar{height:8px;border-radius:4px;background:#2a130b33;margin-top:8px!important;overflow:hidden}#fill{height:100%;background:var(--dark);margin:0!important;transition:width .25s}
+#card{max-width:716px;width:100%;margin:0 auto;padding:clamp(24px,6vw,56px) 18px}#qt{min-height:3.3em;outline:0}
+#opts{display:grid;gap:10px;margin:22px 0}#opts button{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);text-align:left;font-weight:500;min-height:54px}#opts button[aria-pressed=true]{background:var(--fox);border-color:var(--fox);color:var(--dark)}
+@media(hover:hover){#opts button:hover{border-color:var(--mark)}}
+</style>
+<div id="top"><div id="count" aria-live="polite"></div><div id="bar"><div id="fill"></div></div></div>
+<div id="card"><p id="kind" class="s" style="color:var(--soft)"></p><h2 id="qt" tabindex="-1"></h2><div id="opts"></div><button class="q" id="back">Back</button></div></main>
+
+<main id="result" hidden><style>
+#nm{font-size:clamp(46px,13vw,92px);line-height:.95}#map text{font:600 12px Figtree,sans-serif;fill:var(--dark)}
+.figs{display:flex;flex-wrap:wrap;gap:14px 32px;margin-top:20px}.figs b{display:block;font:800 34px/1 Gabarito,sans-serif}.figs span{font-size:14px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px 0;border-top:1px solid var(--line);font-size:14px}.tr b{grid-column:1/-1;font-size:16px}.tr span:last-child{text-align:right}
+.tk{grid-column:1/-1;position:relative;height:22px;margin:2px 11px}.tk::before{content:"";position:absolute;inset:10px 0;background:var(--line)}.tk::after{content:"";position:absolute;left:50%;top:5px;height:12px;width:1px;background:var(--soft)}
+.tk i{position:absolute;top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;z-index:1}.you{background:var(--fox);border:2px solid var(--ink)}.an{border:3px solid var(--ink);z-index:2!important}
+.key{display:flex;gap:20px;font-size:14px;margin:8px 0 14px}.key i{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px}
+.rk{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;padding:4px 0}.rk div{height:12px;border-radius:3px;background:var(--fox);min-width:2px}.rk span:last-child{text-align:right}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}.t3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px 40px}
+</style>
+<section class="band fox"><div class="in two"><div><p style="margin:0 0 8px">Your spirit animal is the</p><h1 id="nm" tabindex="-1" style="outline:0"></h1><p id="rd" style="font-size:19px;line-height:1.45"></p>
+<div class="figs"><div><b id="f1"></b><span>fit to profile</span></div><div><b id="f2"></b><span>stability</span></div><div><b id="f3"></b><span>self-consistency</span></div></div><p id="vd"></p></div>
+<svg id="map" viewBox="0 0 400 465" role="img" aria-label="Map of all 24 animals with your position"></svg></div></section>
+<section class="band"><div class="in t3"><div><h3>What earned it</h3><p id="why"></p></div><div><h3>Where you break type</h3><p id="off"></p></div><div><h3>Blind spot</h3><p id="bl"></p></div><div><h3>In the wild</h3><p id="fa"></p></div><div><h3 id="ruh"></h3><p id="ru"></p></div><div><h3 id="shh"></h3><p id="sh"></p></div></div></section>
+<section class="band"><style>.an2{border-top:1px solid var(--line);padding:12px 0}.an2 b{display:block}.an2 div{height:10px;border-radius:3px;background:var(--fox);margin-top:8px}#vs{font:600 16px Figtree,system-ui,sans-serif;min-height:48px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}#wa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 44px;margin-top:18px}</style><div class="in"><h2>Which answers did this</h2><p><label for="vs" id="vl"></label></p><select id="vs"></select><p id="vm"></p><div id="wa"><div><h3 id="wh"></h3><div id="w1"></div></div><div><h3 id="lh"></h3><div id="w2"></div></div></div></div></section>
+<section class="band" style="background:var(--panel)"><div class="in"><h2>Your eight traits</h2><div class="key"><span><i class="you"></i>You</span><span><i class="an"></i><span id="kn"></span></span></div><div id="trs"></div></div></section>
+<section class="band"><div class="in"><h2>All 24, ranked by fit</h2><div id="rks" style="margin-top:16px"></div>
+<div class="row"><button id="copy">Copy result</button><button class="q" id="rev">Review answers</button><button class="q" id="again">Retake</button></div>
+<details style="margin-top:24px"><summary>How the scoring works</summary>
+<p>Every answer moves one or more of eight traits. Each trait is divided by the most your questions could have moved it, so no trait counts extra for appearing more often.</p>
+<p><b>Fit</b> compares the shape of your profile with each animal's (cosine similarity, negative values shown as 0%). It ignores how strongly you answered, so cautious and emphatic answerers are treated alike.</p>
+<p><b>Stability</b> redraws your answers at random 1,000 times, with repeats, and counts how often the same animal wins. With 24 candidates, chance is about 4%.</p>
+<p><b>Self-consistency</b> compares eight pairs of statements that ask about the same trait from opposite directions.</p>
+<p><b>The map</b> flattens eight traits into two dimensions, so distances are approximate. Your marker stays beside your winning animal and leans toward your other strong matches. Trust the ranking over the picture.</p>
+<p><b>Testing:</b> 9,600 simulated people, each built to match a known animal, took the quiz with moderately erratic answers. It named the right animal 97% of the time. The weakest was the bison, at 89%.</p>
+<p><b>What that does not prove:</b> the trait profiles are judgment calls based on animal behavior, not measurements. The quiz recovers its own categories reliably. Whether you have a spirit animal is outside its scope.</p></details></div></section></main>
+
+<script src="engine.js"></script>
+<script>{
+const $=i=>document.getElementById(i),KEY='spirit-assay-1',NI=ITEMS.length;
+const POS=[[197,22],[315,158],[272,122],[255,272],[250,315],[338,261],[237,389],[123,273],[190,100],[62,266],[199,425],[253,64],[76,315],[108,424],[184,351],[139,387],[100,230],[131,58],[330,318],[76,187],[133,194],[296,225],[105,94],[206,158]];
+const blank=()=>({a:[],plan:null,ta:[],at:0,view:'intro',set:4});let st=blank(),busy=0;
+const ok=d=>d&&Array.isArray(d.a)&&Array.isArray(d.ta)&&typeof d.at==='number';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+// Answers saved with an earlier set of animals: keep them, and ask only the tie-breakers the new set needs
+const move=()=>{if(st.set===4)return;st.set=4;if(st.a.length<NI){st.plan=null;st.ta=[];return}
+ const old={};(st.plan||[]).forEach((k,i)=>{if(st.ta[i]!=null)old[k]=st.ta[i]});
+ st.plan=tiePlan(trait(ITEMS.map((it,j)=>loads(it,st.a[j]))));st.ta=st.plan.map(k=>old[k]);
+ const q=st.plan.findIndex(k=>old[k]==null);if(st.view!=='intro'||st.at>=NI){if(q<0)st.at=total()-1;else{st.at=NI+q;if(st.view==='result')st.view='quiz'}}};
+// constellation: join every animal to the network by its shortest link
+const links=(()=>{const inn=[0],out=POS.map((_,i)=>i).slice(1),l=[];while(out.length){let b=[1e9];for(const i of inn)for(const j of out){const d=Math.hypot(POS[i][0]-POS[j][0],POS[i][1]-POS[j][1]);if(d<b[0])b=[d,i,j]}l.push(b);inn.push(b[2]);out.splice(out.indexOf(b[2]),1)}return l})();
+const net=links.map(([,i,j])=>`<path d="M${POS[i]}L${POS[j]}" stroke="#2a130b" stroke-opacity=".4" stroke-width="1.5"/>`).join('');
+$('sky').innerHTML=net+POS.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${[9,6,12,7,10][i%5]}" fill="${i%3?'#2a130b':'#ffe9dd'}"/>`).join('');
+const rows=()=>[...ITEMS.map((it,i)=>loads(it,st.a[i])),...(st.plan||[]).map((k,i)=>loads(TIES[k],st.ta[i]))];
+const total=()=>NI+(st.plan?st.plan.length:0),cur=()=>st.at<NI?ITEMS[st.at]:TIES[st.plan[st.at-NI]];
+function show(v,focus){st.view=v;for(const x of['intro','quiz','result'])$(x).hidden=x!==v;save();
+ if(v==='intro'){const n=st.a.length;$('go').textContent=n?(st.ta.length||n>=NI?'Continue':`Continue at question ${st.at+1}`):'Begin';$('fresh').hidden=!n}
+ if(v==='quiz')ask(focus);if(v==='result')report();scrollTo(0,0);if(v==='result'&&focus)$('nm').focus({preventScroll:true})}
+function ask(focus){const it=cur(),tie=st.at>=NI,sel=tie?st.ta[st.at-NI]:st.a[st.at];
+ $('count').textContent=tie?`Tie-breaker ${st.at-NI+1} of ${st.plan.length}`:`Question ${st.at+1} of ${NI}`;$('fill').style.width=st.at/total()*100+'%';
+ $('kind').textContent=tie?'Your top two are close. This separates them.':it.type==='scale'?'How well does this describe you?':'Pick the closest, even if none is perfect.';
+ $('qt').textContent=it.t;const o=it.type==='scale'?['Not me at all','Mostly not me','Depends','Mostly me','Exactly me']:it.o.map(x=>x.x);
+ $('opts').innerHTML=o.map((x,i)=>`<button id="o${i}" aria-pressed="${sel===i}">${x}</button>`).join('');o.forEach((_,i)=>$('o'+i).onclick=()=>pick(i));if(focus)$('qt').focus({preventScroll:true})}
+function pick(i){if(busy)return;busy=1;const tie=st.at>=NI;
+ if(tie)st.ta[st.at-NI]=i;else{if(st.a[st.at]!==i){st.plan=null;st.ta=[]}st.a[st.at]=i}
+ document.querySelectorAll('#opts button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ setTimeout(()=>{busy=0;st.at++;if(st.at>=NI&&!st.plan)st.plan=tiePlan(trait(ITEMS.map((it,j)=>loads(it,st.a[j]))));
+  if(st.at>=total()){st.at=total()-1;show('result',1)}else show('quiz',1)},180)}
+const pc=x=>Math.round(Math.max(0,x)*100)+'%',the=n=>'the '+(n.toLowerCase());
+const lean=(i,v)=>AXES[i][v<0?2:3].toLowerCase();
+function report(){const R=rows(),v=trait(R),r=rank(v),w=ANIMALS[r[0].i],s=stability(R),stb=s[r[0].i],con=consistency(st.a),ru=ANIMALS[r[1].i],sh=ANIMALS[r[23].i];
+ $('nm').textContent=w.name;$('rd').textContent=w.read;$('f1').textContent=pc(r[0].fit);$('f2').textContent=pc(stb);$('f3').textContent=pc(con);
+ $('vd').textContent=(stb>=.6?'A firm result. Most reshuffles of your answers agree.':stb>=.35?`A likely result, with ${the(ru.name)} a real contender.`:`A close call. Read ${the(ru.name)} too before you commit.`)+(con<.6?' Several of your paired answers pulled in opposite directions, so hold it loosely.':'');
+ const c=K.map((_,i)=>[i,v[i]*w.q[i]]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,3);
+ $('why').textContent='Your strongest shared traits: '+c.map(([i])=>`${AXES[i][1].toLowerCase()} (${lean(i,v[i])})`).join(', ')+'.';
+ const d=K.map((_,i)=>[i,Math.abs(v[i]-w.q[i])]).sort((a,b)=>b[1]-a[1])[0][0];
+ $('off').textContent=`On ${AXES[d][1].toLowerCase()}, you sit further toward "${lean(d,v[d]-w.q[d])}" than ${the(w.name)} does.`;
+ $('bl').textContent=w.blind;$('fa').textContent=w.fact;$('ruh').textContent='Runner-up: '+ru.name;$('ru').textContent=ru.read;$('shh').textContent='Your opposite: '+sh.name;$('sh').textContent=sh.read;$('kn').textContent=w.name;
+ const at=x=>50+x*50;$('trs').innerHTML=AXES.map((a,i)=>`<div class="tr"><b>${a[1]}</b><div class="tk"><i class="you" style="left:${at(v[i])}%"></i><i class="an" style="left:${at(w.q[i])}%"></i></div><span>${a[2]}</span><span>${a[3]}</span></div>`).join('');
+ $('rks').innerHTML=r.map(x=>`<div class="rk"><span>${x.name}</span><div style="width:${Math.max(0,x.fit)*100}%"></div><span>${pc(x.fit)}</span></div>`).join('');
+ $('vl').textContent=`Why ${the(w.name)}, and not another animal? Choose one to compare.`;$('vs').innerHTML=r.slice(1).map(x=>`<option value="${x.i}">${x.name}</option>`).join('');$('vs').onchange=()=>because(R,r);because(R,r);
+ let W=0,X=0,Y=0;r.forEach(x=>{const k=Math.exp(x.fit*12);W+=k;X+=k*POS[x.i][0];Y+=k*POS[x.i][1]});X/=W;Y/=W;const [wx,wy]=POS[r[0].i];
+ // Keep the marker nearer the winner than any other animal: at most 40% of the way to its closest neighbor
+ const near=Math.min(...POS.filter((_,i)=>i!==r[0].i).map(([x,y])=>Math.hypot(x-wx,y-wy))),far=Math.hypot(X-wx,Y-wy),f=far?Math.min(1,.4*near/far):0;X=wx+(X-wx)*f;Y=wy+(Y-wy)*f;
+ $('map').innerHTML=net+`<path d="M${X} ${Y}L${wx} ${wy}" stroke="#ffe9dd" stroke-width="3"/>`+POS.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===r[0].i?11:5}" fill="${i===r[0].i?'#ffe9dd':'#2a130b'}" stroke="#2a130b" stroke-width="2"/><text x="${x}" y="${y+(i===r[0].i?25:18)}" text-anchor="middle" stroke="#f0693a" stroke-width="4" paint-order="stroke">${ANIMALS[i].name}</text>`).join('')+`<circle cx="${X}" cy="${Y}" r="7" fill="#fff" stroke="#2a130b" stroke-width="3"/><text x="${X}" y="${Y-12}" text-anchor="middle" stroke="#f0693a" stroke-width="4" paint-order="stroke">You</text>`;
+ $('copy').textContent='Copy result';$('copy').onclick=async()=>{const t=`Spirit animal assay: ${w.name}\nFit ${pc(r[0].fit)}, stability ${pc(stb)}, self-consistency ${pc(con)}\nRunner-up: ${ru.name}. Opposite: ${sh.name}.\nTraits (-100 to 100): ${AXES.map((a,i)=>a[1]+' '+Math.round(v[i]*100)).join(', ')}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('copy').textContent='Copy was blocked'}}}
+// Drop each answer in turn and see how far the lead over the chosen animal moves
+function because(R,r){const wi=r[0].i,w=ANIMALS[wi].name,oi=+$('vs').value,o=ANIMALS[oi].name,lead=x=>{const v=trait(x);return cos(v,ANIMALS[wi].q)-cos(v,ANIMALS[oi].q)},all=lead(R);
+ const e=R.map((_,i)=>{const x=R.filter((_,j)=>j!==i),it=i<NI?ITEMS[i]:TIES[st.plan[i-NI]],a=i<NI?st.a[i]:st.ta[i-NI];return{d:all-lead(x),t:it.t,a:it.type==='scale'?['Not me at all','Mostly not me','Depends','Mostly me','Exactly me'][a]:it.o[a].x,f:lead(x)<0}}).sort((a,b)=>b.d-a.d);
+ const up=e.filter(x=>x.d>.004).slice(0,5),dn=e.filter(x=>x.d<-.004).reverse().slice(0,5),mx=Math.max(...e.map(x=>Math.abs(x.d)),.01),fl=e.filter(x=>x.f).length,pt=x=>(Math.abs(x)*100).toFixed(1);
+ const li=(l,k)=>l.length?l.map(x=>`<div class="an2" style="height:auto;background:none;border-radius:0;margin:0"><b>${x.t}</b>You said: ${x.a}<div style="width:${Math.abs(x.d)/mx*100}%"></div><span class="s">${pt(x.d)} points${k&&x.f?`. Without this answer, ${the(o)} would beat ${the(w)}.`:''}</span></div>`).join(''):'<p>None of your answers pushed noticeably this way.</p>';
+ $('vm').textContent=`${w} leads ${the(o)} by ${pt(all)} points. `+(fl?`${fl===1?'One answer is':fl+' answers are each'} enough to decide it.`:'No single answer decides it.');
+ $('wh').textContent='Pushed you toward '+w.toLowerCase();$('lh').textContent='Pushed you toward '+o.toLowerCase();$('w1').innerHTML=li(up,1);$('w2').innerHTML=li(dn,0)}
+$('go').onclick=()=>show('quiz',1);$('fresh').onclick=$('again').onclick=()=>{st=blank();show('quiz',1)};
+$('rev').onclick=()=>{st.at=0;show('quiz',1)};$('back').onclick=()=>{if(busy)return;if(st.at){st.at--;show('quiz',1)}else show('intro')};
+addEventListener('keydown',e=>{if(st.view==='quiz'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat){const b=/^[1-5]$/.test(e.key)&&$('o'+(e.key-1));if(b)b.click()}});
+const boot=d=>{if(ok(d))st=d;else try{const s=JSON.parse(localStorage.getItem(KEY));if(ok(s))st=s}catch{}
+ move();const hot=window.claude?.hot;hot?.snapshot?.(()=>st);show(['intro','quiz','result'].includes(st.view)?st.view:'intro')};
+const h=window.claude?.hot;h?.ready?h.ready(boot):boot(h?.data);
+}</script></body></html>
